@@ -5,6 +5,7 @@ import text from "picocolors";
 import path from "path";
 import fs from "fs";
 import tinypng from "./tinypng.mjs";
+import { updateDocsImages } from "./update-docs-images.mjs";
 import { rootPath } from "./const.mjs";
 const cli = cac();
 
@@ -15,7 +16,15 @@ cli
     "--filename <filename>",
     "custom filename rule, support <id> <name> <hash:<number>>. example: [name]-[hash]. default: [id]-[hash:10]"
   )
-  .action((_, options) => {
+  .option(
+    "--docPath <directory>",
+    "update image links in .md/.mdx files under directory"
+  )
+  .option(
+    "--tail <template>",
+    "query/tail template appended to updated image links. default: ?sw={width}&sh={height}"
+  )
+  .action(async (_, options) => {
     let filename = "[id]-[hash:10]";
     if (options.filename) {
       filename = options.filename;
@@ -48,7 +57,15 @@ cli
         text.bold(dest)
       )}\n`
     );
-    tinypng({ filename, dest });
+    await tinypng({ filename, dest });
+
+    if (options.docPath) {
+      updateDocsImages({
+        docPath: options.docPath === true ? "." : options.docPath,
+        imagesDir: dest,
+        tail: options.tail,
+      });
+    }
   });
 
 cli.help();

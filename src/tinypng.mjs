@@ -45,7 +45,7 @@ const options = {
 export default function tinypng({ filename, dest }) {
   filenamePreset = filename;
   destDir = dest;
-  fileList(rootPath);
+  return fileList(rootPath);
 }
 
 // 生成随机IP， 赋值给 X-Forwarded-For
@@ -90,16 +90,23 @@ function createFileName(imgPath) {
 
 // 获取文件列表
 function fileList(folder) {
-  fs.readdir(folder, async (err, files) => {
-    if (err) console.error(err);
-    const spinner = niceSpinner(`Tiny images in progress... 🥤`);
-    spinner.start();
-    const list = files.map((file) => {
-      return fileFilter(path.join(folder, file));
+  return new Promise((resolve) => {
+    fs.readdir(folder, async (err, files) => {
+      if (err) {
+        console.error(err);
+        resolve();
+        return;
+      }
+      const spinner = niceSpinner(`Tiny images in progress... 🥤`);
+      spinner.start();
+      const list = files.map((file) => {
+        return fileFilter(path.join(folder, file));
+      });
+      await Promise.allSettled(list);
+      spinner.finalize("succeed");
+      logUtil.show();
+      resolve();
     });
-    await Promise.allSettled(list);
-    spinner.finalize("succeed");
-    logUtil.show();
   });
 }
 

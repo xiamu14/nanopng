@@ -41,12 +41,8 @@ cli
       );
       process.exit(1);
     }
-    // TODO: 检查 dest 是否存在
     if (!fs.existsSync(dest)) {
-      console.log(
-        text.red(`"${dest}" does not exist. please create id first.`)
-      );
-      process.exit(1);
+      fs.mkdirSync(dest, { recursive: true });
     }
 
     console.log(

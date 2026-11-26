@@ -180,7 +180,7 @@ function fileUpdate(imgPath, obj, { resolve, reject }) {
   );
 
   if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir);
+    fs.mkdirSync(outputDir, { recursive: true });
   }
 
   let options = new URL(obj.output.url);
@@ -240,7 +240,7 @@ function copy(imgPath) {
   );
 
   if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir);
+    fs.mkdirSync(outputDir, { recursive: true });
   }
   fs.copyFileSync(imgPath, imgDestPath);
 
